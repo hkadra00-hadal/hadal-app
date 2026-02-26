@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* ─── Hadal Color Tokens ──────────────────────────────────────────────────────
+   These register as Tailwind utility classes:
+   bg-sand, text-deep-brown, border-sandy-brown, etc.
+   Use @theme (not inline) for literal hex values.
+─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-sand:         #F5ECD7;
+  --color-sandy-brown:  #C4A882;
+  --color-deep-brown:   #6B4C2A;
+  --color-ocean-light:  #A8D5E2;
+  --color-sky-blue:     #7EC8E3;
+  --color-warm-white:   #FAFAF8;
+}
+
+/* ─── Font Tokens (inline = resolves var() references at generation time) ──────
+   next/font injects --font-fraunces and --font-plus-jakarta-sans on <html>.
+   @theme inline embeds those references directly into the generated utilities.
+   Gives us: font-display, font-body classes.
+─────────────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --font-display: var(--font-fraunces);
+  --font-body:    var(--font-plus-jakarta-sans);
+}
+
+/* ─── Base Styles ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAFAF8;
+  color: #6B4C2A;
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent horizontal overflow on mobile */
+  overflow-x: hidden;
+}
+
+/* ─── Focus Styles — keyboard accessibility ────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid #7EC8E3;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
