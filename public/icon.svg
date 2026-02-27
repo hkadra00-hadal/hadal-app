@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#6B4C2A"/>
+  <!-- Speech bubble body -->
+  <rect x="86" y="96" width="320" height="220" rx="48" fill="#F5ECD7"/>
+  <!-- Tail -->
+  <path d="M140 316 L100 400 L210 330" fill="#F5ECD7"/>
+  <!-- Three dots -->
+  <circle cx="186" cy="206" r="24" fill="#C4A882"/>
+  <circle cx="256" cy="206" r="24" fill="#C4A882"/>
+  <circle cx="326" cy="206" r="24" fill="#C4A882"/>
+</svg>
