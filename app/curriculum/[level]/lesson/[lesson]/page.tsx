@@ -12,6 +12,11 @@ import { preloadLevel, getLessonData } from '@/app/lib/curriculum/index'
 import type { Lesson, Exercise } from '@/app/lib/curriculum/types'
 import AILessonSidebar from '@/app/components/AILessonSidebar'
 
+// Strip punctuation and lowercase before comparing — so "Goodbye!" === "goodbye"
+function normalize(s: string): string {
+  return s.trim().toLowerCase().replace(/[.,!?;:'"()\-]/g, '').replace(/\s+/g, ' ').trim()
+}
+
 // --- Exercise components ---
 
 function FillBlankExercise({
@@ -23,8 +28,14 @@ function FillBlankExercise({
 }) {
   const [answers, setAnswers] = useState<string[]>(exercise.items.map(() => ''))
   const [checked, setChecked] = useState(false)
+  const [showError, setShowError] = useState(false)
 
   function check() {
+    if (answers.some((a) => a === '')) {
+      setShowError(true)
+      return
+    }
+    setShowError(false)
     setChecked(true)
     const correct = exercise.items.filter((item, i) => answers[i] === item.answer).length
     onScore(correct, exercise.items.length)
@@ -71,13 +82,20 @@ function FillBlankExercise({
         )
       })}
       {!checked && (
-        <button
-          onClick={check}
-          className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
-          style={{ transition: 'opacity 0.2s, transform 0.2s' }}
-        >
-          Hubi / Check
-        </button>
+        <>
+          <button
+            onClick={check}
+            className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
+            style={{ transition: 'opacity 0.2s, transform 0.2s' }}
+          >
+            Hubi / Check
+          </button>
+          {showError && (
+            <p className="text-xs font-semibold mt-1" style={{ color: '#C0392B' }}>
+              Dhammaan dooro. / Please select all answers first.
+            </p>
+          )}
+        </>
       )}
     </div>
   )
@@ -92,10 +110,17 @@ function MatchExercise({
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({})
   const [checked, setChecked] = useState(false)
+  const [showError, setShowError] = useState(false)
   // Shuffle once on mount only
   const [soOptions] = useState(() => [...exercise.pairs].sort(() => Math.random() - 0.5))
 
   function check() {
+    const allMatched = exercise.pairs.every((p) => !!selected[p.en])
+    if (!allMatched) {
+      setShowError(true)
+      return
+    }
+    setShowError(false)
     setChecked(true)
     const correct = exercise.pairs.filter((p) => selected[p.en] === p.so).length
     onScore(correct, exercise.pairs.length)
@@ -134,13 +159,20 @@ function MatchExercise({
         })}
       </div>
       {!checked && (
-        <button
-          onClick={check}
-          className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
-          style={{ transition: 'opacity 0.2s, transform 0.2s' }}
-        >
-          Hubi / Check
-        </button>
+        <>
+          <button
+            onClick={check}
+            className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
+            style={{ transition: 'opacity 0.2s, transform 0.2s' }}
+          >
+            Hubi / Check
+          </button>
+          {showError && (
+            <p className="text-xs font-semibold mt-1" style={{ color: '#C0392B' }}>
+              Dhammaan waxyaabaha u hurdee. / Please match all pairs first.
+            </p>
+          )}
+        </>
       )}
     </div>
   )
@@ -155,11 +187,18 @@ function TranslateExercise({
 }) {
   const [answers, setAnswers] = useState<string[]>(exercise.items.map(() => ''))
   const [checked, setChecked] = useState(false)
+  const [showError, setShowError] = useState(false)
 
   function check() {
+    if (answers.some((a) => !a.trim())) {
+      setShowError(true)
+      return
+    }
+    setShowError(false)
     setChecked(true)
+    // normalize: strip punctuation + lowercase before comparing
     const correct = exercise.items.filter(
-      (item, i) => answers[i].trim().toLowerCase() === item.answer.toLowerCase()
+      (item, i) => normalize(answers[i]) === normalize(item.answer)
     ).length
     onScore(correct, exercise.items.length)
   }
@@ -170,7 +209,7 @@ function TranslateExercise({
       <p className="text-xs text-deep-brown/60" lang="en">{exercise.instruction.en}</p>
       {exercise.items.map((item, i) => {
         const correct = checked
-          ? answers[i].trim().toLowerCase() === item.answer.toLowerCase()
+          ? normalize(answers[i]) === normalize(item.answer)
           : null
         return (
           <div key={i} className="space-y-1">
@@ -201,13 +240,20 @@ function TranslateExercise({
         )
       })}
       {!checked && (
-        <button
-          onClick={check}
-          className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
-          style={{ transition: 'opacity 0.2s, transform 0.2s' }}
-        >
-          Hubi / Check
-        </button>
+        <>
+          <button
+            onClick={check}
+            className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
+            style={{ transition: 'opacity 0.2s, transform 0.2s' }}
+          >
+            Hubi / Check
+          </button>
+          {showError && (
+            <p className="text-xs font-semibold mt-1" style={{ color: '#C0392B' }}>
+              Dhammaan buuxi. / Please fill in all answers first.
+            </p>
+          )}
+        </>
       )}
     </div>
   )
@@ -222,8 +268,14 @@ function ChooseExercise({
 }) {
   const [selected, setSelected] = useState<number[]>(exercise.items.map(() => -1))
   const [checked, setChecked] = useState(false)
+  const [showError, setShowError] = useState(false)
 
   function check() {
+    if (selected.some((s) => s === -1)) {
+      setShowError(true)
+      return
+    }
+    setShowError(false)
     setChecked(true)
     const correct = exercise.items.filter((item, i) => selected[i] === item.correct).length
     onScore(correct, exercise.items.length)
@@ -268,13 +320,20 @@ function ChooseExercise({
         </div>
       ))}
       {!checked && (
-        <button
-          onClick={check}
-          className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
-          style={{ transition: 'opacity 0.2s, transform 0.2s' }}
-        >
-          Hubi / Check
-        </button>
+        <>
+          <button
+            onClick={check}
+            className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
+            style={{ transition: 'opacity 0.2s, transform 0.2s' }}
+          >
+            Hubi / Check
+          </button>
+          {showError && (
+            <p className="text-xs font-semibold mt-1" style={{ color: '#C0392B' }}>
+              Su&apos;aal kasta ka jawaab. / Please answer every question first.
+            </p>
+          )}
+        </>
       )}
     </div>
   )
@@ -283,6 +342,16 @@ function ChooseExercise({
 function WriteExercise({ exercise }: { exercise: Extract<Exercise, { type: 'write' }> }) {
   const [answers, setAnswers] = useState<string[]>(exercise.prompts.map(() => ''))
   const [submitted, setSubmitted] = useState(false)
+  const [showError, setShowError] = useState(false)
+
+  function handleSubmit() {
+    if (answers.some((a) => !a.trim())) {
+      setShowError(true)
+      return
+    }
+    setShowError(false)
+    setSubmitted(true)
+  }
 
   return (
     <div className="space-y-4">
@@ -306,13 +375,20 @@ function WriteExercise({ exercise }: { exercise: Extract<Exercise, { type: 'writ
         </div>
       ))}
       {!submitted && (
-        <button
-          onClick={() => setSubmitted(true)}
-          className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
-          style={{ transition: 'opacity 0.2s, transform 0.2s' }}
-        >
-          Dhamee / Submit
-        </button>
+        <>
+          <button
+            onClick={handleSubmit}
+            className="px-4 py-2 bg-sky-blue text-deep-brown text-sm font-semibold rounded-xl hover:bg-ocean-light active:scale-95"
+            style={{ transition: 'opacity 0.2s, transform 0.2s' }}
+          >
+            Dhamee / Submit
+          </button>
+          {showError && (
+            <p className="text-xs font-semibold mt-1" style={{ color: '#C0392B' }}>
+              Dhammaan su&apos;aalaha ka jawaab. / Please answer all prompts first.
+            </p>
+          )}
+        </>
       )}
       {submitted && (
         <p className="text-sm text-sky-blue font-semibold">

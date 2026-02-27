@@ -136,6 +136,126 @@ function CommunityIcon() {
   );
 }
 
+/* ─── Daily word list — rotates by day of year (no API needed) ───────────── */
+const DAILY_WORDS = [
+  { word: "brave", so: "geesi ah", example: "She is brave and strong." },
+  { word: "journey", so: "safar", example: "Every journey begins with one step." },
+  { word: "grateful", so: "mahadnaq leh", example: "I am grateful for your help today." },
+  { word: "patient", so: "adkeysiga leh", example: "Please be patient — the food is almost ready." },
+  { word: "curious", so: "xiisoonaya", example: "Children are naturally curious." },
+  { word: "strong", so: "xoog leh", example: "You are stronger than you know." },
+  { word: "gentle", so: "naxariis leh", example: "Speak in a gentle voice." },
+  { word: "achieve", so: "gaaro (hadaf)", example: "Work hard to achieve your goals." },
+  { word: "welcome", so: "soo dhowow", example: "Welcome to our community." },
+  { word: "prepare", so: "diyaarso", example: "I need to prepare for the interview." },
+  { word: "honest", so: "daacad ah", example: "It is important to be honest." },
+  { word: "support", so: "taageero", example: "Family always supports each other." },
+  { word: "choice", so: "doorasho", example: "You have a choice every morning." },
+  { word: "improve", so: "horumar", example: "Practice every day to improve." },
+  { word: "trust", so: "kalsoonaan", example: "Trust takes time to build." },
+  { word: "important", so: "muhiim ah", example: "Health is the most important thing." },
+  { word: "friendly", so: "saaxiibtinimo leh", example: "She gave me a friendly smile." },
+  { word: "careful", so: "taxadar leh", example: "Be careful when crossing the road." },
+  { word: "beautiful", so: "qurux badan", example: "What a beautiful morning!" },
+  { word: "succeed", so: "guulayso", example: "You will succeed if you keep trying." },
+  { word: "explain", so: "sharax", example: "Can you explain that again, please?" },
+  { word: "practice", so: "ku dhaqan", example: "Practice makes perfect." },
+  { word: "remember", so: "xasuuso", example: "Remember to drink water every day." },
+  { word: "polite", so: "edeb leh", example: "It is polite to say thank you." },
+  { word: "community", so: "bulshada", example: "We are part of a strong community." },
+  { word: "effort", so: "dadaal", example: "Good results need effort." },
+  { word: "respect", so: "ixtiraam", example: "Show respect to everyone you meet." },
+  { word: "challenge", so: "caqabad", example: "Every challenge makes you stronger." },
+  { word: "progress", so: "horumar", example: "Look how much progress you have made!" },
+  { word: "confident", so: "kalsoonida leh", example: "Speak with a confident voice." },
+  { word: "together", so: "wadajir", example: "We can do more together." },
+];
+
+function getTodayWord() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  return DAILY_WORDS[dayOfYear % DAILY_WORDS.length];
+}
+
+/* ─── Word of the Day card — passive, no navigation ─────────────────────── */
+function WordOfDayCard() {
+  const todayWord = getTodayWord();
+
+  function speak() {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(todayWord.word);
+    u.lang = "en-US";
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  }
+
+  return (
+    <div
+      className="rounded-2xl p-6 md:p-8 bg-sand flex flex-col gap-4"
+      style={{ boxShadow: "0 4px 24px rgba(107, 76, 42, 0.10), 0 1px 4px rgba(107, 76, 42, 0.07)" }}
+    >
+      {/* Header row */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div
+            className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
+            style={{ backgroundColor: "rgba(196, 168, 130, 0.30)" }}
+          >
+            {/* Sun icon */}
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="4" stroke="#6B4C2A" strokeWidth="1.8" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"
+                stroke="#6B4C2A" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </div>
+          <div>
+            <p lang="so" className="font-body text-xs font-semibold text-deep-brown leading-tight">Erayga Maalinta</p>
+            <p lang="en" className="font-body text-[10px] text-deep-brown/45 leading-tight">Word of the Day</p>
+          </div>
+        </div>
+        {/* Listen button */}
+        <button
+          onClick={speak}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-deep-brown/60 hover:text-deep-brown transition-[opacity] duration-150"
+          style={{ backgroundColor: "rgba(107, 76, 42, 0.08)" }}
+          aria-label={`Dhagayso: ${todayWord.word}`}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 9L3 15L8 15L14 21L14 3L8 9Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M18 6C19.7 7.7 20.7 10 20.7 12.5C20.7 15 19.7 17.3 18 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <span className="font-body text-xs">
+            <span lang="so">Dhagayso</span>
+            <span className="mx-0.5 opacity-40">/</span>
+            <span lang="en">Listen</span>
+          </span>
+        </button>
+      </div>
+
+      {/* Word */}
+      <div>
+        <h2 className="font-display font-bold text-4xl md:text-5xl text-deep-brown tracking-tight leading-none">
+          {todayWord.word}
+        </h2>
+        <p lang="so" className="font-body text-base font-semibold text-deep-brown/70 mt-2 leading-tight">
+          {todayWord.so}
+        </p>
+      </div>
+
+      {/* Example */}
+      <div
+        className="rounded-xl px-4 py-3"
+        style={{ backgroundColor: "rgba(126, 200, 227, 0.12)", border: "1px solid rgba(126, 200, 227, 0.22)" }}
+      >
+        <p lang="en" className="font-body text-sm text-deep-brown/80 leading-relaxed italic">
+          &ldquo;{todayWord.example}&rdquo;
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Feature card data ──────────────────────────────────────────────────── */
 const FEATURES = [
   {
@@ -148,28 +268,6 @@ const FEATURES = [
     Icon: LessonsIcon,
     iconColor: "#6B4C2A",
     iconBg: "rgba(126, 200, 227, 0.18)",
-  },
-  {
-    id: "conversation",
-    href: "/conversation",
-    soTitle: "Sheekooyin Maalinleh",
-    enTitle: "Daily Conversation",
-    soDesc: "Ku dhaqso xaalado Ingiriisi ee nolosha dhabta ah — wareysiga shaqada, dhakhtarka, iibsiga, iyo wax badan.",
-    enDesc: "Practice real-life English scenarios — job interviews, doctor visits, shopping, and more.",
-    Icon: ConversationIcon,
-    iconColor: "#7EC8E3",
-    iconBg: "rgba(126, 200, 227, 0.15)",
-  },
-  {
-    id: "word-of-day",
-    href: "/word-of-day",
-    soTitle: "Erayga Maalinta",
-    enTitle: "Word of the Day",
-    soDesc: "Eray cusub maalin kasta oo ku habboon heerkaaga. Hagida codka, xasuusmaro, iyo dib-u-eegis toos ah.",
-    enDesc: "A new word every day matched to your level. Phonetic guide, memory trick, and automatic review.",
-    Icon: WordOfDayIcon,
-    iconColor: "#6B4C2A",
-    iconBg: "rgba(196, 168, 130, 0.22)",
   },
   {
     id: "vocabulary",
@@ -196,7 +294,7 @@ const FEATURES = [
   {
     id: "curriculum",
     href: "/curriculum",
-    soTitle: "Manhajka",
+    soTitle: "Casharrada",
     enTitle: "Structured Curriculum",
     soDesc: "300 casharo oo qaab ah — 15 heer, 20 casharo heer kasta, imtixaanno, iyo shahaado. Bilow heer 1 oo gaaro heer 15.",
     enDesc: "300 structured lessons — 15 levels, 20 lessons each, quizzes, and certificates. From Complete Beginner to Advanced.",
@@ -318,6 +416,11 @@ export default function DashboardPage() {
               What are you learning today? Choose a tool to get started.
             </p>
           </div>
+        </section>
+
+        {/* ── Word of the Day ── */}
+        <section className="mb-8 md:mb-10">
+          <WordOfDayCard />
         </section>
 
         {/* ── Feature cards ── */}

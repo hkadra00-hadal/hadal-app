@@ -13,6 +13,11 @@ type AnswerState = {
   correct: boolean
 }
 
+// Strip punctuation + lowercase so "Goodbye!" === "goodbye"
+function normalize(s: string): string {
+  return s.trim().toLowerCase().replace(/[.,!?;:'"()\-]/g, '').replace(/\s+/g, ' ').trim()
+}
+
 export default function QuizPage() {
   const params = useParams()
   const router = useRouter()
@@ -61,7 +66,7 @@ export default function QuizPage() {
   const currentAnswer = answers[currentQ]
 
   function submitAnswer(value: string) {
-    const correct = value.trim().toLowerCase() === question.answer.trim().toLowerCase()
+    const correct = normalize(value) === normalize(question.answer)
     const updated = [...answers]
     updated[currentQ] = { selected: value, submitted: true, correct }
     setAnswers(updated)

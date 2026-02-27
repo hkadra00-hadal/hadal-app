@@ -148,18 +148,6 @@ function VocabularyIcon({ className }: { className?: string }) {
 /* ─── Feature card data ───────────────────────────────────────────────────── */
 const features = [
   {
-    id: "conversation",
-    Icon: ConversationIcon,
-    iconColor: "text-sky-blue",
-    iconBg: "rgba(126, 200, 227, 0.15)",
-    somaliTitle: "Sheekooyin Maalinleh",
-    enTitle: "Daily Conversations",
-    somaliDescription:
-      "Ku dhaqso xaalado Ingiriisi ee nolosha dhabta ah maalin kasta — wareysiga shaqada, dhakhtarka, iibsiga, wicitaannada telefoonka, iyo wax badan. Xaalad cusub kulankasta.",
-    enDescription:
-      "Practice real-life English scenarios every day — job interviews, doctor visits, shopping, phone calls, and more. A new scenario every session.",
-  },
-  {
     id: "word",
     Icon: WordOfDayIcon,
     iconColor: "text-deep-brown",
@@ -215,10 +203,10 @@ export default function FeaturesSection() {
           {/* Heading — Somali first and larger */}
           <h2 className="font-display font-bold tracking-tight text-deep-brown">
             <span lang="so" className="block text-3xl md:text-5xl lg:text-6xl">
-              Saddex qalab xooggan.
+              Laba qalab xooggan.
             </span>
             <span lang="en" className="block text-2xl md:text-3xl lg:text-4xl text-deep-brown/50 mt-1">
-              Three powerful tools.
+              Two powerful tools.
             </span>
             <span lang="so" className="block text-xl md:text-2xl lg:text-3xl text-deep-brown/70 mt-2">
               Hal safar barasho.
@@ -230,7 +218,7 @@ export default function FeaturesSection() {
         </div>
 
         {/* ── Feature cards grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {features.map(
             ({ id, Icon, iconColor, iconBg, somaliTitle, enTitle, somaliDescription, enDescription }) => (
               <article
